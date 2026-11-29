@@ -119,13 +119,22 @@ if (fs.existsSync(indexPath)) {
   // Build-Skripte (Service Worker, Splash Screen) Inline-Blöcke einfügen und
   // react-native-web Inline-Styles setzt. Ein Meta-CSP wirkt nur auf Inhalte NACH
   // ihm – daher direkt hinter <head> statt vor </head>.
+  // Sentry-Ingest-Host (#334): nur erlaubt, wenn der Build einen DSN bekommt.
+  let sentryHost = '';
+  try {
+    if (process.env.EXPO_PUBLIC_SENTRY_DSN) {
+      sentryHost = ` https://${new URL(process.env.EXPO_PUBLIC_SENTRY_DSN).host}`;
+    }
+  } catch {
+    console.warn("⚠ EXPO_PUBLIC_SENTRY_DSN ist keine gültige URL – connect-src bleibt 'self'");
+  }
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    `connect-src 'self'${sentryHost}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",
