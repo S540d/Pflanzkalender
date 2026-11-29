@@ -113,6 +113,33 @@ if (fs.existsSync(indexPath)) {
     console.log('✓ html lang="de" added');
   }
 
+  // Content-Security-Policy (#349). Die App lädt nichts von fremden Hosts (keine
+  // fetch-Aufrufe, Links zu Play Store/Ko-fi/GitHub sind reine Navigationen), daher
+  // connect-src 'self'. 'unsafe-inline' bleibt für Skripte/Styles nötig, weil die
+  // Build-Skripte (Service Worker, Splash Screen) Inline-Blöcke einfügen und
+  // react-native-web Inline-Styles setzt. Ein Meta-CSP wirkt nur auf Inhalte NACH
+  // ihm – daher direkt hinter <head> statt vor </head>.
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+  if (!html.includes('http-equiv="Content-Security-Policy"')) {
+    html = html.replace(
+      /<head([^>]*)>/i,
+      `<head$1>\n    <meta http-equiv="Content-Security-Policy" content="${csp}">`
+    );
+    console.log('✓ Content-Security-Policy added');
+  }
+
   let addedCount = 0;
   for (const tag of tagsToAdd) {
     if (!html.includes(tag.attr)) {

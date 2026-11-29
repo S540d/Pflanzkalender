@@ -1,8 +1,18 @@
 #!/bin/bash
 
+# Schritte und Reihenfolge identisch zu .github/workflows/deploy-production.yml
+# halten (#349): früher injizierte dieser manuelle Weg zusätzlich Debug-Overlays
+# (failsafe-banner, mobile-debug, loading-diagnostics) und force-cache-clear in
+# den Produktions-Build, und rename-node-modules-assets fehlte.
+set -euo pipefail
+
 # Build the app
 echo "Building app..."
-npx expo export --platform web --output-dir dist
+NODE_ENV=production npx expo export --platform web --output-dir dist
+
+# assets/node_modules umbenennen (geht beim gh-pages-Deploy sonst verloren)
+echo "Renaming assets/node_modules..."
+node scripts/rename-node-modules-assets.js
 
 # Fix paths for GitHub Pages
 echo "Fixing paths for GitHub Pages..."
@@ -20,11 +30,7 @@ node scripts/generate-icons.js
 echo "Copying icons to dist..."
 cp assets/icon-*.png dist/ || echo "No icons to copy"
 
-# Add force cache clear
-echo "Adding force cache clear..."
-node scripts/force-cache-clear.js
-
-# Add PWA meta tags and .well-known
+# Add PWA meta tags (inkl. CSP) and .well-known
 echo "Adding PWA meta tags and .well-known..."
 node scripts/add-pwa-meta-tags.js
 
@@ -32,26 +38,12 @@ node scripts/add-pwa-meta-tags.js
 echo "Adding PWA splash screen..."
 node scripts/add-splash-screen.js
 
-# Add failsafe debug banner
-echo "Adding failsafe debug banner..."
-node scripts/add-failsafe-banner.js
-
-# Add mobile debug overlay
-echo "Adding mobile debug overlay..."
-node scripts/add-mobile-debug.js
-
-# Add loading diagnostics
-echo "Adding loading diagnostics..."
-node scripts/add-loading-diagnostics.js
-
 # SPA 404 fallback so GitHub Pages serves the app for deep links (Expo Router)
 echo "Creating SPA 404 fallback..."
 cp dist/index.html dist/404.html
 
 # Create .nojekyll
-cd dist
-touch .nojekyll
-cd ..
+touch dist/.nojekyll
 
 # Deploy to gh-pages
 echo "Deploying to GitHub Pages..."

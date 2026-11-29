@@ -18,6 +18,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Behoben
 
+- Sicherheit (#349): Der Web-Build setzt eine Content-Security-Policy (keine fremden Hosts, `object-src 'none'`). Der manuelle Deploy (`npm run deploy`) liefert keine Debug-Overlays mehr aus (Failsafe-Banner, Mobile-Debug, Loading-Diagnostics, Force-Cache-Clear) und baut jetzt mit denselben Schritten wie der CI-Deploy, inklusive des bisher fehlenden `rename-node-modules-assets`.
 - Dialoge funktionieren jetzt im Web (PWA/Android-App): Beim Löschen einer Pflanze oder Aktivität, beim Import (anhängen/ersetzen) und bei allen Erfolgs- und Fehlermeldungen passierte bisher nichts, weil `Alert.alert` im Web wirkungslos ist. Ein eigener Dialog übernimmt das im Web.
 
 ### Geändert
