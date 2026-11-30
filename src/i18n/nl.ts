@@ -77,6 +77,11 @@ const nl: Translations = {
   'settings.playStoreLink': 'Play Store',
   'settings.exportSuccess': 'Export geslaagd!',
   'settings.exportError': 'Exporteren mislukt. Probeer het opnieuw.',
+  'settings.crashSection': 'FOUTRAPPORTEN',
+  'settings.crashHint':
+    'Stuurt bij crashes anonieme technische gegevens (foutmelding, app-versie, browser) naar Sentry zodat fouten sneller worden verholpen. Geen plant- of tuingegevens, geen gebruikers-ID. Vrijwillig en op elk moment in te trekken.',
+  'settings.crashOn': 'Verzenden',
+  'settings.crashOff': 'Niet verzenden',
   'settings.gardenSection': 'MIJN TUIN',
   'settings.gardenHint':
     'Verschuift alle activiteiten in kalender, agenda en export (eerder: mild klimaat; later: hoogte of noorden). Je opgeslagen gegevens blijven ongewijzigd.',

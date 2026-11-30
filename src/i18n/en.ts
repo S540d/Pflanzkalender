@@ -105,6 +105,11 @@ const en: Translations = {
   'settings.playStoreLink': 'Play Store',
   'settings.exportSuccess': 'Export successful!',
   'settings.exportError': 'Failed to export data. Please try again.',
+  'settings.crashSection': 'ERROR REPORTS',
+  'settings.crashHint':
+    'Sends anonymous technical crash data (error message, app version, browser) to Sentry on crashes so bugs get fixed faster. No plant or garden data, no user ID. Optional, revocable at any time.',
+  'settings.crashOn': 'Send',
+  'settings.crashOff': "Don't send",
   'settings.gardenSection': 'MY GARDEN',
   'settings.gardenHint':
     'Shifts all activities in the calendar, agenda and calendar export (earlier: mild climate, later: high altitude or north). Your saved data stays unchanged.',

@@ -77,6 +77,11 @@ const it: Translations = {
   'settings.playStoreLink': 'Play Store',
   'settings.exportSuccess': 'Esportazione riuscita!',
   'settings.exportError': 'Esportazione fallita. Riprova.',
+  'settings.crashSection': 'SEGNALAZIONI DI ERRORI',
+  'settings.crashHint':
+    "In caso di arresto anomalo invia a Sentry dati tecnici anonimi (messaggio di errore, versione dell'app, browser) per correggere prima i bug. Nessun dato su piante o giardino, nessun identificativo utente. Facoltativo e revocabile in qualsiasi momento.",
+  'settings.crashOn': 'Invia',
+  'settings.crashOff': 'Non inviare',
   'settings.gardenSection': 'IL MIO GIARDINO',
   'settings.gardenHint':
     'Sposta tutte le attività nel calendario, nell’agenda e nell’esportazione (prima: clima mite; dopo: altitudine o nord). I dati salvati restano invariati.',

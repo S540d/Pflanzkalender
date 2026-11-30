@@ -100,6 +100,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
+  // Cross-Origin und Nicht-GET (z. B. Sentry-Envelopes, #334) nicht anfassen:
+  // POSTs lassen sich nicht cachen, fremde Hosts gehören nicht in diesen Cache.
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+
   // Always fetch index.html from network (aggressive cache-busting)
   if (url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
     event.respondWith(
