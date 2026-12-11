@@ -22,6 +22,8 @@ import { getCompletion, yearForHalfMonthOffset } from '../utils/completions';
 import { radius, spacing } from '../constants/designTokens';
 import { useGardenOffset } from '../contexts/GardenOffsetContext';
 import { applyGardenOffset } from '../utils/gardenOffset';
+import { GardenStats } from '../components/GardenStats';
+import { computeGardenStats } from '../utils/gardenStats';
 
 // Offsets relative to current half-month: 1 previous + current + 5 forward = 7 columns
 const COLUMN_OFFSETS = [-1, 0, 1, 2, 3, 4, 5] as const;
@@ -47,6 +49,11 @@ export const AgendaScreen: React.FC = () => {
     // Darstellung mit Garten-Zeitversatz (gespeicherte Daten bleiben unverändert)
     return applyGardenOffset(filtered, gardenOffset);
   }, [plants, activeCategory, gardenOffset]);
+
+  const stats = useMemo(
+    () => computeGardenStats(filteredPlants, currentMonth, currentYear),
+    [filteredPlants, currentMonth, currentYear]
+  );
 
   const getActivitiesForMonth = useCallback(
     (monthIndex: number, year: number): ActivityInfo[] =>
@@ -141,6 +148,8 @@ export const AgendaScreen: React.FC = () => {
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <ScreenHeader title="Agenda" />
       <CategoryTabBar activeCategory={activeCategory} onCategoryChange={setActiveCategory} />
+
+      <GardenStats stats={stats} currentHalfMonth={currentMonth} />
 
       <View style={styles.viewToggle}>
         {(['upcoming', 'journal'] as const).map((mode) => {

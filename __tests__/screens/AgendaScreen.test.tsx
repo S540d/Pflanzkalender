@@ -78,7 +78,7 @@ describe('AgendaScreen', () => {
   it('switches category filter and still renders all column headers', async () => {
     const { findByText, queryAllByText } = await render(<AgendaScreen />, { wrapper: Wrapper });
 
-    const vegetableTab = await findByText(/Nutzpflanzen|Vegetables/);
+    const vegetableTab = await findByText(/^(Nutzpflanzen|Vegetables)$/);
     await fireEvent.press(vegetableTab);
 
     // After switching to Vegetables, the three time-period columns must still be present,
@@ -286,5 +286,13 @@ describe('AgendaScreen', () => {
 
       expect(await findByText(/Noch nichts erledigt|Nothing done yet/)).toBeTruthy();
     });
+  });
+});
+
+describe('AgendaScreen Garten-Statistik', () => {
+  it('zeigt die Zusammenfassung für den aktuellen Halbmonat', async () => {
+    const { findByTestId } = await render(<AgendaScreen />, { wrapper: Wrapper });
+    const summary = await findByTestId('garden-stats-summary');
+    expect(String(summary.props.children)).toMatch(/Aktivitäten bei \d+ Pflanzen/);
   });
 });
