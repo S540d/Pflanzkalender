@@ -48,4 +48,25 @@ describe('SettingsModal – Garten-Zeitversatz', () => {
       selected: true,
     });
   });
+
+  it('setzt über das Mittelmeer-Preset den Versatz −3 und markiert es', async () => {
+    const { getByTestId } = await render(
+      <LanguageProvider>
+        <PlantProvider>
+          <GardenOffsetProvider>
+            <SettingsModal visible onClose={jest.fn()} />
+          </GardenOffsetProvider>
+        </PlantProvider>
+      </LanguageProvider>
+    );
+
+    await fireEvent.press(getByTestId('climate-preset-mediterranean'));
+    expect(mockSetItem).toHaveBeenCalledWith('@Pflanzkalender:gardenOffset', '-3');
+    expect(getByTestId('climate-preset-mediterranean').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    expect(getByTestId('garden-offset--3').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+  });
 });

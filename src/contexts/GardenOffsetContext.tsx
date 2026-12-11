@@ -6,7 +6,7 @@ import { clampGardenOffset } from '../utils/gardenOffset';
 const STORAGE_KEY = '@Pflanzkalender:gardenOffset';
 
 interface GardenOffsetContextType {
-  /** Zeitversatz in Halbmonaten (−2…+2), positiv = später. */
+  /** Zeitversatz in Halbmonaten (−3…+3), positiv = später. */
   offset: number;
   setOffset: (offset: number) => void;
 }
