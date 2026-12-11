@@ -11,6 +11,7 @@ import { PLANT_LOCATION_METADATA, PLANT_CATEGORY_METADATA } from '../constants/p
 import { getPlantDisplayName, getPlantDisplayNotes } from '../constants/plantNames';
 import { getPlantEmoji } from '../constants/plantEmojis';
 import { getCompanions } from '../constants/companionPlanting';
+import { getCropRotation } from '../constants/cropRotation';
 import { CategoryFilter } from '../constants/categoryTabs';
 import { CategoryTabBar } from '../components/CategoryTabBar';
 import { Button, Card, Icon } from '../components/ui';
@@ -131,7 +132,9 @@ export const PlantManagementScreen: React.FC = () => {
             ) : (
               filteredPlants.map((plant) => {
                 const companions = getCompanions(plant.name);
-                const hasCompanions = companions.good.length + companions.bad.length > 0;
+                const rotation = getCropRotation(plant.name);
+                const hasCompanions =
+                  companions.good.length + companions.bad.length > 0 || rotation !== null;
                 const companionsOpen = expandedCompanions.has(plant.id);
                 return (
                   <Card key={plant.id} elevation={1} padding={spacing.sm} style={styles.plantItem}>
@@ -188,6 +191,23 @@ export const PlantManagementScreen: React.FC = () => {
                             <Text style={[styles.companionText, { color: theme.text }]}>
                               ⚠️ {t('plants.companionBad') as string}: {formatNames(companions.bad)}
                             </Text>
+                          )}
+                          {rotation && (
+                            <View testID={`rotation-${plant.id}`}>
+                              <Text style={[styles.companionText, { color: theme.text }]}>
+                                🔄 {t('plants.rotation') as string}:{' '}
+                                {t(`plants.family.${rotation.family}`) as string}
+                                {rotation.feeder
+                                  ? ` · ${t(`plants.feeder.${rotation.feeder}`) as string}`
+                                  : ''}
+                              </Text>
+                              <Text style={[styles.companionText, { color: theme.text }]}>
+                                {t('plants.rotationRule') as string}
+                                {rotation.sameFamily.length > 0
+                                  ? ` ${t('plants.rotationSameFamily') as string}: ${formatNames(rotation.sameFamily)}.`
+                                  : ''}
+                              </Text>
+                            </View>
                           )}
                           <Text style={[styles.companionHint, { color: theme.textSecondary }]}>
                             {t('plants.companionHint') as string}

@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Hinzugefügt
 
+- Fruchtfolge-Hinweise pro Nutzpflanze in der Pflanzenverwaltung (ausklappbar neben der Mischkultur): botanische Familie, Starkzehrer/Schwachzehrer bei eindeutigen Fällen, Pflanzen derselben Familie und Anbaupause; Orientierungswerte aus gängigen Tabellen, keine Garantie (#9)
 - Garten-Statistik in der Agenda: Zusammenfassung des laufenden Halbmonats (Aktivitäten, Pflanzen, davon erledigt), Pflanzen je Kategorie und ein Balkendiagramm der Aktivitäten über die 24 Halbmonate mit Hinweis auf die aktivste Zeit; folgt Kategoriefilter und Garten-Zeitversatz (#94)
 - Freiwillige Fehlerberichte (Opt-in, Standard aus): Einstellungen → Fehlerberichte sendet bei Abstürzen anonyme technische Daten an Sentry. Nur aktiv in Builds mit gesetztem `SENTRY_DSN`; ohne DSN unsichtbar und wirkungslos. Aktivierungs-Checkliste in `docs/SENTRY.md` (#334)
 - Neue Startseite „Jetzt im Garten": die Aufgaben des laufenden Halbmonats zum Abhaken (mit Zähler im Kopf), darunter erledigte Aufgaben und eine Vorschau auf den nächsten Halbmonat; ohne Aufgaben erscheint „Gerade ist Gartenruhe". Der Jahreskalender ist jetzt der zweite Tab; Mehrspalten-Agenda und Journal erreicht man über „Alle anstehenden Aufgaben & Journal".
