@@ -2,6 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../contexts/LanguageContext';
+import { getPlantDisplayName } from '../constants/plantNames';
+import { getActivityDisplayLabel } from '../utils/activityLabel';
 import { Card } from './ui';
 import { spacing } from '../constants/designTokens';
 import type { GardenStats as GardenStatsData } from '../utils/gardenStats';
@@ -16,7 +18,7 @@ const BAR_MAX_HEIGHT = 48;
 /** Kompakte Garten-Übersicht: Halbmonat, Pflanzen je Kategorie, Aktivitäten über das Jahr. */
 export const GardenStats: React.FC<Props> = ({ stats, currentHalfMonth }) => {
   const { theme } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const monthNames = t('agenda.months') as string[];
   const max = Math.max(1, ...stats.perHalfMonth);
 
@@ -55,6 +57,14 @@ export const GardenStats: React.FC<Props> = ({ stats, currentHalfMonth }) => {
           />
         ))}
       </View>
+      {stats.nextActivity && (
+        <Text style={[styles.meta, { color: theme.textSecondary }]} testID="garden-stats-next">
+          {String(t('stats.next'))
+            .replace('{plant}', getPlantDisplayName(stats.nextActivity.plant.name, language))
+            .replace('{activity}', getActivityDisplayLabel(stats.nextActivity.activity, t))
+            .replace('{period}', monthNames[stats.nextActivity.startMonth])}
+        </Text>
+      )}
       {stats.busiestHalfMonth !== null && (
         <Text style={[styles.meta, { color: theme.textSecondary }]} testID="garden-stats-busiest">
           {String(t('stats.busiest'))

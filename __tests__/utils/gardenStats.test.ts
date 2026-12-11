@@ -65,4 +65,22 @@ describe('computeGardenStats', () => {
     expect(s.perHalfMonth.every((n) => n === 1)).toBe(true);
     expect(s.currentActivityCount).toBe(1);
   });
+
+  it('findet die nächste beginnende Aktivität, sonst die erste des Folgejahrs', () => {
+    const plants = [
+      plant('a', 'vegetable', [
+        [3, 5],
+        [12, 14],
+      ]),
+      plant('b', 'flower', [[10, 11]]),
+    ];
+    const s = computeGardenStats(plants, 4, 2026);
+    expect(s.nextActivity?.plant.id).toBe('b');
+    expect(s.nextActivity?.startMonth).toBe(10);
+    expect(s.nextActivity?.nextYear).toBe(false);
+    const late = computeGardenStats(plants, 20, 2026);
+    expect(late.nextActivity?.startMonth).toBe(3);
+    expect(late.nextActivity?.nextYear).toBe(true);
+    expect(computeGardenStats([], 4, 2026).nextActivity).toBeNull();
+  });
 });

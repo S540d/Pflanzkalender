@@ -1,5 +1,14 @@
-import type { Plant, PlantCategory } from '../types';
+import type { Activity, Plant, PlantCategory } from '../types';
 import { getCompletion } from './completions';
+
+export interface NextActivity {
+  plant: Plant;
+  activity: Activity;
+  /** Halbmonat (0–23), in dem die Aktivität beginnt. */
+  startMonth: number;
+  /** true, wenn der Beginn erst im Folgejahr liegt. */
+  nextYear: boolean;
+}
 
 export interface GardenStats {
   plantCount: number;
@@ -14,6 +23,8 @@ export interface GardenStats {
   perHalfMonth: number[];
   /** Halbmonat mit den meisten Aktivitäten; null, wenn es keine Aktivitäten gibt. */
   busiestHalfMonth: number | null;
+  /** Nächste Aktivität, die nach dem aktuellen Halbmonat beginnt (ggf. im Folgejahr). */
+  nextActivity: NextActivity | null;
 }
 
 /**
@@ -30,6 +41,7 @@ export function computeGardenStats(
   let currentActivityCount = 0;
   let currentPlantCount = 0;
   let currentDoneCount = 0;
+  let nextActivity: NextActivity | null = null;
 
   for (const plant of plants) {
     byCategory[plant.category ?? 'vegetable'] += 1;
@@ -37,6 +49,12 @@ export function computeGardenStats(
     for (const activity of plant.activities) {
       const start = Math.max(0, activity.startMonth);
       const end = Math.min(23, activity.endMonth);
+      if (start <= end) {
+        const nextYear = start <= currentHalfMonth;
+        const rank = (nextYear ? 24 : 0) + start;
+        const best = nextActivity ? (nextActivity.nextYear ? 24 : 0) + nextActivity.startMonth : 99;
+        if (rank < best) nextActivity = { plant, activity, startMonth: start, nextYear };
+      }
       for (let i = start; i <= end; i++) perHalfMonth[i] += 1;
       if (start <= currentHalfMonth && end >= currentHalfMonth) {
         currentActivityCount += 1;
@@ -56,5 +74,6 @@ export function computeGardenStats(
     currentDoneCount,
     perHalfMonth,
     busiestHalfMonth: max > 0 ? perHalfMonth.indexOf(max) : null,
+    nextActivity,
   };
 }
