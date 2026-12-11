@@ -33,6 +33,7 @@ const de: Translations = {
   'stats.summary': '{period}: {activities} Aktivitäten bei {plants} Pflanzen',
   'stats.done': '{count} erledigt',
   'stats.plants': '{total} Pflanzen · {vegetable} Nutzpflanzen · {flower} Blumen · {tree} Bäume',
+  'stats.next': 'Als Nächstes: {plant} · {activity} ab {period}',
   'stats.busiest': 'Aktivste Zeit: {period} ({count} Aktivitäten)',
   'stats.chartLabel': 'Aktivitäten pro Halbmonat im Jahresverlauf',
   'agenda.viewJournal': 'Journal',
