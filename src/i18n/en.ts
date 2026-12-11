@@ -118,11 +118,17 @@ const en: Translations = {
   'settings.gardenSection': 'MY GARDEN',
   'settings.gardenHint':
     'Shifts all activities in the calendar, agenda and calendar export (earlier: mild climate, later: high altitude or north). Your saved data stays unchanged.',
+  'settings.climateHint': 'Pick a climate region as a preset – or choose the shift yourself below:',
+  'settings.climate.central-europe': 'Central Europe',
+  'settings.climate.mediterranean': 'Mediterranean',
+  'settings.climate.northern-europe': 'Northern Europe',
+  'settings.gardenOffset.m3': '6 weeks earlier',
   'settings.gardenOffset.m2': '1 month earlier',
   'settings.gardenOffset.m1': '2 weeks earlier',
   'settings.gardenOffset.0': 'Normal',
   'settings.gardenOffset.p1': '2 weeks later',
   'settings.gardenOffset.p2': '1 month later',
+  'settings.gardenOffset.p3': '6 weeks later',
   'calendar.offsetBadge': 'Garden: {offset}',
   'activity.edit.offsetHint':
     'Because of your garden setting ({offset}), this period is shown shifted in the calendar.',
