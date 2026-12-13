@@ -14,7 +14,11 @@ import { sharePlants, importFromJson } from '../services/templateService';
 import { useLanguage, PICKER_LANGUAGES } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
 import { useGardenOffset } from '../contexts/GardenOffsetContext';
-import { GARDEN_OFFSET_OPTIONS, gardenOffsetLabelKey } from '../utils/gardenOffset';
+import {
+  CLIMATE_PRESETS,
+  GARDEN_OFFSET_OPTIONS,
+  gardenOffsetLabelKey,
+} from '../utils/gardenOffset';
 import { usePlants } from '../contexts/PlantContext';
 import {
   getCrashReportingOptIn,
@@ -257,7 +261,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ visible, onClose }
             <Text style={[styles.infoText, { color: theme.textSecondary }]}>
               {t('settings.gardenHint') as string}
             </Text>
+            <Text style={[styles.infoText, { color: theme.textSecondary }]}>
+              {t('settings.climateHint') as string}
+            </Text>
             <View style={styles.languageGrid}>
+              {CLIMATE_PRESETS.map(({ key, offset }) => (
+                <TouchableOpacity
+                  key={key}
+                  testID={`climate-preset-${key}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: gardenOffset === offset }}
+                  style={[
+                    styles.langButton,
+                    {
+                      backgroundColor: gardenOffset === offset ? theme.primary : theme.surface,
+                      borderColor: gardenOffset === offset ? theme.primary : theme.border,
+                    },
+                  ]}
+                  onPress={() => setGardenOffset(offset)}
+                >
+                  <Text
+                    style={[
+                      styles.themeButtonText,
+                      { color: gardenOffset === offset ? theme.onPrimary : theme.text },
+                    ]}
+                  >
+                    {t(`settings.climate.${key}`) as string}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <View style={[styles.languageGrid, { marginTop: spacing.sm }]}>
               {GARDEN_OFFSET_OPTIONS.map((value) => (
                 <TouchableOpacity
                   key={value}

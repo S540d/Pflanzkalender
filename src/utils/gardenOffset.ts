@@ -6,9 +6,19 @@ import { clampActivityShift } from './monthHelper';
  * Positiv = später, negativ = früher. Wirkt NUR auf die Darstellung – gespeicherte
  * Aktivitäten werden nie verändert.
  */
-export const GARDEN_OFFSET_MIN = -2;
-export const GARDEN_OFFSET_MAX = 2;
-export const GARDEN_OFFSET_OPTIONS = [-2, -1, 0, 1, 2] as const;
+export const GARDEN_OFFSET_MIN = -3;
+export const GARDEN_OFFSET_MAX = 3;
+export const GARDEN_OFFSET_OPTIONS = [-3, -2, -1, 0, 1, 2, 3] as const;
+
+/**
+ * Klimaregionen als Voreinstellung für den Zeitversatz (Bezug: Mitteleuropa, für den die
+ * Standard-Zeiträume gelten). Es wird nur der Versatz gesetzt, nichts Weiteres gespeichert.
+ */
+export const CLIMATE_PRESETS = [
+  { key: 'central-europe', offset: 0 },
+  { key: 'mediterranean', offset: -3 },
+  { key: 'northern-europe', offset: 2 },
+] as const;
 
 export function clampGardenOffset(value: number): number {
   if (!Number.isFinite(value)) return 0;

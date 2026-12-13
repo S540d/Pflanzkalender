@@ -95,6 +95,24 @@ describe('LanguageContext – Language Management', () => {
     expect(translated).toBe('unknown.key');
   });
 
+  it('falls back to English for keys missing in a partially localized language', async () => {
+    const { result } = await renderHook(() => useLanguage(), { wrapper });
+    await waitFor(() => expect(result.current.language).toBe('de'));
+
+    await act(async () => {
+      await result.current.setLanguage('es');
+    });
+
+    // Key existiert nur in de/en, nicht in es.ts
+    expect(result.current.t('settings.climateHint')).toBe(
+      'Pick a climate region as a preset – or choose the shift yourself below:'
+    );
+    // vorhandene es-Übersetzung hat Vorrang vor dem EN-Fallback
+    expect(result.current.t('settings.gardenOffset.m2')).toBe('1 mes antes');
+    // unbekannter Key bleibt der Key
+    expect(result.current.t('does.not.exist')).toBe('does.not.exist');
+  });
+
   it('returns arrays for agenda.months', async () => {
     const { result } = await renderHook(() => useLanguage(), { wrapper });
 
