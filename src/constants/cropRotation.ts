@@ -55,8 +55,10 @@ export interface CropRotation extends CropRotationInfo {
 
 /** Namen sind deutsche Standardnamen; unbekannte (eigene) Pflanzen liefern null. */
 export function getCropRotation(plantName: string): CropRotation | null {
+  // Nur eigene Schlüssel: Namen wie "constructor" oder "toString" dürfen nicht auf
+  // Object.prototype-Mitglieder auflösen.
+  if (!Object.prototype.hasOwnProperty.call(ROTATION, plantName)) return null;
   const info = ROTATION[plantName];
-  if (!info) return null;
   const sameFamily = Object.keys(ROTATION).filter(
     (name) => name !== plantName && ROTATION[name].family === info.family
   );

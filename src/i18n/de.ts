@@ -140,7 +140,7 @@ const de: Translations = {
   'plants.rotation': 'Fruchtfolge',
   'plants.rotationRule':
     'Nicht direkt nach Pflanzen derselben Familie auf dem gleichen Beet anbauen; mehrere Jahre Pause einhalten (oft 3–4 Jahre).',
-  'plants.rotationSameFamily': 'Gleiche Familie',
+  'plants.rotationSameFamily': 'Gleiche Familie: {names}.',
   'plants.family.solanaceae': 'Nachtschattengewächse',
   'plants.family.cucurbitaceae': 'Kürbisgewächse',
   'plants.family.brassicaceae': 'Kreuzblütler',

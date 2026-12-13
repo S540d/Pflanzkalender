@@ -139,7 +139,7 @@ const en: Translations = {
   'plants.rotation': 'Crop rotation',
   'plants.rotationRule':
     'Do not grow right after plants of the same family in the same bed; keep a break of several years (often 3–4 years).',
-  'plants.rotationSameFamily': 'Same family',
+  'plants.rotationSameFamily': 'Same family: {names}.',
   'plants.family.solanaceae': 'Nightshades',
   'plants.family.cucurbitaceae': 'Gourd family',
   'plants.family.brassicaceae': 'Brassicas',

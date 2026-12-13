@@ -20,4 +20,10 @@ describe('cropRotation', () => {
     expect(getCropRotation('Meine Pflanze')).toBeNull();
     expect(getCropRotation('Apfelbaum')).toBeNull();
   });
+
+  it('löst Namen von Object.prototype-Mitgliedern nicht auf', () => {
+    for (const name of ['constructor', 'toString', 'hasOwnProperty', '__proto__', 'valueOf']) {
+      expect(getCropRotation(name)).toBeNull();
+    }
+  });
 });

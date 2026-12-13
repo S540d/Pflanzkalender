@@ -204,7 +204,7 @@ export const PlantManagementScreen: React.FC = () => {
                               <Text style={[styles.companionText, { color: theme.text }]}>
                                 {t('plants.rotationRule') as string}
                                 {rotation.sameFamily.length > 0
-                                  ? ` ${t('plants.rotationSameFamily') as string}: ${formatNames(rotation.sameFamily)}.`
+                                  ? ` ${(t('plants.rotationSameFamily') as string).replace('{names}', formatNames(rotation.sameFamily))}`
                                   : ''}
                               </Text>
                             </View>
