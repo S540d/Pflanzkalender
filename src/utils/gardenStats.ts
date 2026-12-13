@@ -42,6 +42,7 @@ export function computeGardenStats(
   let currentPlantCount = 0;
   let currentDoneCount = 0;
   let nextActivity: NextActivity | null = null;
+  let bestRank = Infinity;
 
   for (const plant of plants) {
     byCategory[plant.category ?? 'vegetable'] += 1;
@@ -49,11 +50,15 @@ export function computeGardenStats(
     for (const activity of plant.activities) {
       const start = Math.max(0, activity.startMonth);
       const end = Math.min(23, activity.endMonth);
-      if (start <= end) {
+      const runningNow = start <= currentHalfMonth && end >= currentHalfMonth;
+      // Laufende Aktivitäten sind keine "nächste" Aktivität (sonst erschiene ihr Beginn als Folgejahr).
+      if (start <= end && !runningNow) {
         const nextYear = start <= currentHalfMonth;
         const rank = (nextYear ? 24 : 0) + start;
-        const best = nextActivity ? (nextActivity.nextYear ? 24 : 0) + nextActivity.startMonth : 99;
-        if (rank < best) nextActivity = { plant, activity, startMonth: start, nextYear };
+        if (rank < bestRank) {
+          bestRank = rank;
+          nextActivity = { plant, activity, startMonth: start, nextYear };
+        }
       }
       for (let i = start; i <= end; i++) perHalfMonth[i] += 1;
       if (start <= currentHalfMonth && end >= currentHalfMonth) {
