@@ -34,6 +34,7 @@ const en: Translations = {
   'stats.done': '{count} done',
   'stats.plants': '{total} plants · {vegetable} vegetables · {flower} flowers · {tree} trees',
   'stats.next': 'Up next: {plant} · {activity} from {period}',
+  'stats.nextYear': 'Up next, next year: {plant} · {activity} from {period}',
   'stats.busiest': 'Busiest period: {period} ({count} activities)',
   'stats.chartLabel': 'Activities per half-month over the year',
   'agenda.viewJournal': 'Journal',

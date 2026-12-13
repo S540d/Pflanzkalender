@@ -83,4 +83,16 @@ describe('computeGardenStats', () => {
     expect(late.nextActivity?.nextYear).toBe(true);
     expect(computeGardenStats([], 4, 2026).nextActivity).toBeNull();
   });
+
+  it('wertet laufende Aktivitäten nicht als nächste Aktivität (kein falsches „nächstes Jahr“)', () => {
+    const running = computeGardenStats([plant('a', 'vegetable', [[3, 5]])], 4, 2026);
+    expect(running.nextActivity).toBeNull();
+    const withLater = computeGardenStats(
+      [plant('a', 'vegetable', [[3, 5]]), plant('b', 'flower', [[12, 14]])],
+      4,
+      2026
+    );
+    expect(withLater.nextActivity?.plant.id).toBe('b');
+    expect(withLater.nextActivity?.nextYear).toBe(false);
+  });
 });

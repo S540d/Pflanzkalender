@@ -59,7 +59,7 @@ export const GardenStats: React.FC<Props> = ({ stats, currentHalfMonth }) => {
       </View>
       {stats.nextActivity && (
         <Text style={[styles.meta, { color: theme.textSecondary }]} testID="garden-stats-next">
-          {String(t('stats.next'))
+          {String(t(stats.nextActivity.nextYear ? 'stats.nextYear' : 'stats.next'))
             .replace('{plant}', getPlantDisplayName(stats.nextActivity.plant.name, language))
             .replace('{activity}', getActivityDisplayLabel(stats.nextActivity.activity, t))
             .replace('{period}', monthNames[stats.nextActivity.startMonth])}
