@@ -22,7 +22,7 @@
     "alias": "android"
   },
   "appVersionCode": 19,
-  "appVersionName": "1.6.1",
+  "appVersionName": "1.7.0",
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "generatorVersion": "1.21.1",
