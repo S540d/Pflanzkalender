@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-16
+
 ### Hinzugefügt
 
 - Klimaregionen als Voreinstellung für „Mein Garten": Mitteleuropa, Mittelmeerraum (−3 Halbmonate) und Nordeuropa (+2); der Zeitversatz reicht jetzt bis ±3 Halbmonate (6 Wochen) (#48)
@@ -18,7 +20,6 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Erledigt-Journal: Aktivitäten in der Agenda pro Jahr abhaken (mit Datum und Notiz), neue Ansicht „Journal" für die erledigten Aktivitäten; die Einträge sind Teil von Export/Import (#302)
 - Einstellung „Mein Garten": Zeitversatz von 1 Monat früher bis 1 Monat später für Kalender und Agenda – wirkt nur auf die Darstellung, gespeicherte Daten bleiben unverändert (#303); der .ics-Export berücksichtigt den Versatz ebenfalls (#305)
 - Mischkultur-Hinweise (gute/schlechte Nachbarn) pro Pflanze in der Pflanzenverwaltung; Orientierungswerte aus gängigen Mischkultur-Tabellen, keine Garantie (#304)
-- Erfolgs-Animation (Checkmark-Puls + Haptic-Feedback) beim Speichern/Löschen einer Aktivität (`EditActivityModal`) sowie beim Hinzufügen (`AddActivityModal`), neue wiederverwendbare `ui/SuccessOverlay`-Komponente
 
 ### Behoben
 
@@ -31,6 +32,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Pflanzenverwaltung: „Pflanze löschen" steht jetzt im Bearbeiten-Dialog (mit Rückfrage) statt als roter Knopf in jeder Zeile
 - Neues Erscheinungsbild, gemeinsam mit Safe my plants: warme Markenpalette (Papierweiß, Waldgrün, Ocker), Serifenschrift Fraunces für Überschriften, einheitliche Outline-Icons, gedämpfte Aktivitäts- und Kategoriefarben (gelten auch für bestehende Aktivitäten)
 - Einheitlicher Seitenkopf auf allen Screens; die Einstellungen öffnen sich jetzt über das ⋮ im Kopf statt über einen eigenen Tab (5 statt 6 Tabs)
+- Datenschutzerklärung (App und `privacy.html`, DE/EN) um die freiwilligen Fehlerberichte ergänzt: Datenarten, Empfänger Sentry (EU-Region), 90 Tage Speicherdauer, Widerruf in den Einstellungen (#334)
+
+## [1.6.1] - 2026-07-22
+
+### Hinzugefügt
+
+- Erfolgs-Animation (Checkmark-Puls + Haptic-Feedback) beim Speichern/Löschen einer Aktivität (`EditActivityModal`) sowie beim Hinzufügen (`AddActivityModal`), neue wiederverwendbare `ui/SuccessOverlay`-Komponente
+
+### Geändert
+
 - `appVersionCode` 13 → 14 (Vorbereitung für Play-Store-Upload mit `targetSdkVersion 36`)
 - CLAUDE.md: Anleitung ergänzt, wie das Android Target API Level (Play-Store-Pflicht ab 31.08.2026: API 36 / Android 16) über die lokal generierte Bubblewrap-Hülle angehoben wird, da `android/` nicht im Repo geführt wird
 
