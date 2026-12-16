@@ -33,6 +33,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Neues Erscheinungsbild, gemeinsam mit Safe my plants: warme Markenpalette (Papierweiß, Waldgrün, Ocker), Serifenschrift Fraunces für Überschriften, einheitliche Outline-Icons, gedämpfte Aktivitäts- und Kategoriefarben (gelten auch für bestehende Aktivitäten)
 - Einheitlicher Seitenkopf auf allen Screens; die Einstellungen öffnen sich jetzt über das ⋮ im Kopf statt über einen eigenen Tab (5 statt 6 Tabs)
 - Datenschutzerklärung (App und `privacy.html`, DE/EN) um die freiwilligen Fehlerberichte ergänzt: Datenarten, Empfänger Sentry (EU-Region), 90 Tage Speicherdauer, Widerruf in den Einstellungen (#334)
+- `appVersionCode` 19 → 20 (Play-Store-Upload 1.7.0)
 
 ## [1.6.1] - 2026-07-22
 
