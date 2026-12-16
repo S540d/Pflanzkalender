@@ -7,17 +7,23 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-16
+
 ### Hinzugefügt
 
+- Klimaregionen als Voreinstellung für „Mein Garten": Mitteleuropa, Mittelmeerraum (−3 Halbmonate) und Nordeuropa (+2); der Zeitversatz reicht jetzt bis ±3 Halbmonate (6 Wochen) (#48)
+- Fruchtfolge-Hinweise pro Nutzpflanze in der Pflanzenverwaltung (ausklappbar neben der Mischkultur): botanische Familie, Starkzehrer/Schwachzehrer bei eindeutigen Fällen, Pflanzen derselben Familie und Anbaupause; Orientierungswerte aus gängigen Tabellen, keine Garantie (#9)
+- Garten-Statistik in der Agenda: Zusammenfassung des laufenden Halbmonats (Aktivitäten, Pflanzen, davon erledigt), Pflanzen je Kategorie, die nächste anstehende Aktivität (mit Hinweis, wenn sie erst im Folgejahr beginnt) und ein Balkendiagramm der Aktivitäten über die 24 Halbmonate mit Hinweis auf die aktivste Zeit; folgt Kategoriefilter und Garten-Zeitversatz (#94)
+- Freiwillige Fehlerberichte (Opt-in, Standard aus): Einstellungen → Fehlerberichte sendet bei Abstürzen anonyme technische Daten an Sentry. Nur aktiv in Builds mit gesetztem `SENTRY_DSN`; ohne DSN unsichtbar und wirkungslos. Aktivierungs-Checkliste in `docs/SENTRY.md` (#334)
 - Neue Startseite „Jetzt im Garten": die Aufgaben des laufenden Halbmonats zum Abhaken (mit Zähler im Kopf), darunter erledigte Aufgaben und eine Vorschau auf den nächsten Halbmonat; ohne Aufgaben erscheint „Gerade ist Gartenruhe". Der Jahreskalender ist jetzt der zweite Tab; Mehrspalten-Agenda und Journal erreicht man über „Alle anstehenden Aufgaben & Journal".
 - Kalender-Export (.ics): Alle Aktivitäten des laufenden Jahres lassen sich als Ganztagstermine mit Erinnerung (09:00 am Starttag) in Google-, Apple- oder Outlook-Kalender importieren (Vorlagen → Exportieren) (#301)
 - Erledigt-Journal: Aktivitäten in der Agenda pro Jahr abhaken (mit Datum und Notiz), neue Ansicht „Journal" für die erledigten Aktivitäten; die Einträge sind Teil von Export/Import (#302)
 - Einstellung „Mein Garten": Zeitversatz von 1 Monat früher bis 1 Monat später für Kalender und Agenda – wirkt nur auf die Darstellung, gespeicherte Daten bleiben unverändert (#303); der .ics-Export berücksichtigt den Versatz ebenfalls (#305)
 - Mischkultur-Hinweise (gute/schlechte Nachbarn) pro Pflanze in der Pflanzenverwaltung; Orientierungswerte aus gängigen Mischkultur-Tabellen, keine Garantie (#304)
-- Erfolgs-Animation (Checkmark-Puls + Haptic-Feedback) beim Speichern/Löschen einer Aktivität (`EditActivityModal`) sowie beim Hinzufügen (`AddActivityModal`), neue wiederverwendbare `ui/SuccessOverlay`-Komponente
 
 ### Behoben
 
+- Sicherheit (#349): Der Web-Build setzt eine Content-Security-Policy (keine fremden Hosts, `object-src 'none'`). Der manuelle Deploy (`npm run deploy`) liefert keine Debug-Overlays mehr aus (Failsafe-Banner, Mobile-Debug, Loading-Diagnostics, Force-Cache-Clear) und baut jetzt mit denselben Schritten wie der CI-Deploy, inklusive des bisher fehlenden `rename-node-modules-assets`.
 - Dialoge funktionieren jetzt im Web (PWA/Android-App): Beim Löschen einer Pflanze oder Aktivität, beim Import (anhängen/ersetzen) und bei allen Erfolgs- und Fehlermeldungen passierte bisher nichts, weil `Alert.alert` im Web wirkungslos ist. Ein eigener Dialog übernimmt das im Web.
 
 ### Geändert
@@ -26,6 +32,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Pflanzenverwaltung: „Pflanze löschen" steht jetzt im Bearbeiten-Dialog (mit Rückfrage) statt als roter Knopf in jeder Zeile
 - Neues Erscheinungsbild, gemeinsam mit Safe my plants: warme Markenpalette (Papierweiß, Waldgrün, Ocker), Serifenschrift Fraunces für Überschriften, einheitliche Outline-Icons, gedämpfte Aktivitäts- und Kategoriefarben (gelten auch für bestehende Aktivitäten)
 - Einheitlicher Seitenkopf auf allen Screens; die Einstellungen öffnen sich jetzt über das ⋮ im Kopf statt über einen eigenen Tab (5 statt 6 Tabs)
+- Datenschutzerklärung (App und `privacy.html`, DE/EN) um die freiwilligen Fehlerberichte ergänzt: Datenarten, Empfänger Sentry (EU-Region), 90 Tage Speicherdauer, Widerruf in den Einstellungen (#334)
+
+## [1.6.1] - 2026-07-22
+
+### Hinzugefügt
+
+- Erfolgs-Animation (Checkmark-Puls + Haptic-Feedback) beim Speichern/Löschen einer Aktivität (`EditActivityModal`) sowie beim Hinzufügen (`AddActivityModal`), neue wiederverwendbare `ui/SuccessOverlay`-Komponente
+
+### Geändert
+
 - `appVersionCode` 13 → 14 (Vorbereitung für Play-Store-Upload mit `targetSdkVersion 36`)
 - CLAUDE.md: Anleitung ergänzt, wie das Android Target API Level (Play-Store-Pflicht ab 31.08.2026: API 36 / Android 16) über die lokal generierte Bubblewrap-Hülle angehoben wird, da `android/` nicht im Repo geführt wird
 

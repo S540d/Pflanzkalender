@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { captureException } from '../services/SentryService';
 
 // The ErrorBoundary wraps LanguageProvider, so it cannot rely on useLanguage()
 // and must detect the language on its own if it needs to render a fallback.
@@ -35,6 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
+    captureException(error, { componentStack: errorInfo.componentStack });
     this.setState({
       error,
       errorInfo,

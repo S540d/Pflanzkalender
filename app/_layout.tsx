@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { initCrashReporting } from '../src/services/SentryService';
 import type { ColorValue } from 'react-native';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
@@ -147,6 +148,10 @@ function TabsNavigator() {
 export default function RootLayout() {
   // Display-Schrift (Fraunces) lokal gebündelt; bei Ladefehler greift die Systemschrift.
   const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
+  // Absturzberichte: No-op ohne Build-DSN und ohne Zustimmung des Nutzers (#334).
+  useEffect(() => {
+    void initCrashReporting();
+  }, []);
   if (!fontsLoaded && !fontError) return null;
 
   return (

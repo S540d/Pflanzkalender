@@ -75,7 +75,9 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   };
 
   const t = (key: string): TranslationValue | string => {
-    return translations[language][key] || key;
+    // Fallback-Kette: aktuelle Sprache → Englisch → Key. Verhindert rohe Keys in der UI, wenn eine
+    // (noch nicht vollständig lokalisierte) Sprache einen neuen Key nicht kennt.
+    return translations[language][key] || translations.en[key] || key;
   };
 
   // Load language from storage on mount; skip if user already chose a language

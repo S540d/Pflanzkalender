@@ -35,7 +35,7 @@ describe('GardenOffsetContext', () => {
   it('begrenzt unplausible gespeicherte Werte und ignoriert Müll', async () => {
     mockGetItem.mockResolvedValue('99');
     const big = await renderHook(() => useGardenOffset(), { wrapper });
-    await waitFor(() => expect(big.result.current.offset).toBe(2));
+    await waitFor(() => expect(big.result.current.offset).toBe(3));
 
     mockGetItem.mockResolvedValue('abc');
     const junk = await renderHook(() => useGardenOffset(), { wrapper });
@@ -54,8 +54,8 @@ describe('GardenOffsetContext', () => {
     await act(async () => {
       result.current.setOffset(10);
     });
-    expect(result.current.offset).toBe(2);
-    expect(mockSetItem).toHaveBeenLastCalledWith('@Pflanzkalender:gardenOffset', '2');
+    expect(result.current.offset).toBe(3);
+    expect(mockSetItem).toHaveBeenLastCalledWith('@Pflanzkalender:gardenOffset', '3');
   });
 
   it('liefert ohne Provider „kein Versatz" statt zu werfen', async () => {

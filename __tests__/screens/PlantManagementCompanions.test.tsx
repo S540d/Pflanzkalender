@@ -84,4 +84,14 @@ describe('PlantManagementScreen – Mischkultur', () => {
     await findByTestId('companions-toggle-p-tom');
     expect(queryByTestId('companions-toggle-p-own')).toBeNull();
   });
+
+  it('zeigt Fruchtfolge-Hinweise mit Familie, Nährstoffbedarf und gleicher Familie', async () => {
+    const { findByTestId, findByText } = await render(<PlantManagementScreen />, {
+      wrapper: Wrapper,
+    });
+    await fireEvent.press(await findByTestId('companions-toggle-p-tom'));
+
+    expect(await findByText(/Fruchtfolge:.*Nachtschattengewächse.*Starkzehrer/)).toBeTruthy();
+    expect(await findByText(/Gleiche Familie:.*(Paprika|Kartoffeln)/)).toBeTruthy();
+  });
 });

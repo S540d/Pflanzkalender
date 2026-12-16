@@ -21,9 +21,18 @@ Die App:
 - ✅ Sammelt keine persönlichen Informationen (Name, E-Mail, Telefon, etc.)
 - ✅ Verfolgt nicht Ihren Standort
 - ✅ Verwendet keine Cookies oder Tracking-Technologien
-- ✅ Teilt keine Daten mit Dritten
+- ✅ Teilt keine Daten mit Dritten (Ausnahme: freiwillige Fehlerberichte, siehe unten)
 - ✅ Enthält keine Werbe- oder Analyse-SDKs
 - ✅ Benötigt für die Kernfunktion keine Internetverbindung
+
+### Freiwillige Fehlerberichte (optional)
+
+Die App kann bei Abstürzen auf Wunsch einen Fehlerbericht senden. Das ist standardmäßig **ausgeschaltet** und wird nur nach Ihrer ausdrücklichen Zustimmung unter Einstellungen → Fehlerberichte aktiviert (Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO). Sie können die Zustimmung jederzeit in den Einstellungen widerrufen.
+
+- **Übermittelt werden:** Fehlermeldung und Stacktrace, App-Version, Browser- und Betriebssystem-Angaben.
+- **Nicht übermittelt werden:** Ihre Pflanzen- und Kalenderdaten, Notizen, eine Nutzerkennung, die besuchte Adresse und Klickverläufe. IP-Adressen werden nicht gespeichert.
+- **Empfänger:** Sentry (Functional Software, Inc.), Datenspeicherung in der EU-Region.
+- **Speicherdauer:** 90 Tage.
 
 ## 4. Lokal gespeicherte Daten
 
@@ -32,7 +41,7 @@ Die App speichert folgende Daten **nur auf Ihrem Gerät** (lokaler Gerätespeich
 - Anzeigeeinstellungen (Theme, Sprache)
 - Von Ihnen eingegebene Pflanzkalender-Daten
 
-Diese Daten werden niemals an Server übertragen. Alle Daten verbleiben auf Ihrem Gerät und werden beim Deinstallieren der App gelöscht.
+Diese Daten werden nicht an Server übertragen (Ausnahme: die freiwilligen Fehlerberichte oben, die keine dieser Daten enthalten). Alle Daten verbleiben auf Ihrem Gerät und werden beim Deinstallieren der App gelöscht.
 
 ## 5. Web-App und GitHub Pages
 
@@ -82,9 +91,18 @@ The app:
 - ✅ Does NOT collect personal information (name, email, phone, etc.)
 - ✅ Does NOT track your location
 - ✅ Does NOT use cookies or tracking technologies
-- ✅ Does NOT share data with third parties
+- ✅ Does NOT share data with third parties (exception: optional crash reports, see below)
 - ✅ Does NOT contain advertising or analytics SDKs
 - ✅ Does NOT require internet access for core functionality
+
+### Optional Crash Reports
+
+On request, the app can send a crash report when an error occurs. This is **off** by default and is only enabled after your explicit consent under Settings → Error reports (legal basis: Art. 6(1)(a) GDPR). You can withdraw your consent at any time in the settings.
+
+- **Sent:** error message and stack trace, app version, browser and operating system details.
+- **Not sent:** your plant and calendar data, notes, a user identifier, the visited address and click history. IP addresses are not stored.
+- **Recipient:** Sentry (Functional Software, Inc.), data stored in the EU region.
+- **Retention:** 90 days.
 
 ## 4. Data Stored Locally
 
@@ -93,7 +111,7 @@ The app stores the following data **only on your device** (local device storage)
 - Display preferences (theme, language)
 - Any planting data you enter
 
-This data is never transmitted to any server. All data remains on your device and is deleted when you uninstall the app.
+This data is not transmitted to any server (exception: the optional crash reports above, which contain none of this data). All data remains on your device and is deleted when you uninstall the app.
 
 ## 5. Web App and GitHub Pages
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -14,8 +14,17 @@ import { sharePlants, importFromJson } from '../services/templateService';
 import { useLanguage, PICKER_LANGUAGES } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
 import { useGardenOffset } from '../contexts/GardenOffsetContext';
-import { GARDEN_OFFSET_OPTIONS, gardenOffsetLabelKey } from '../utils/gardenOffset';
+import {
+  CLIMATE_PRESETS,
+  GARDEN_OFFSET_OPTIONS,
+  gardenOffsetLabelKey,
+} from '../utils/gardenOffset';
 import { usePlants } from '../contexts/PlantContext';
+import {
+  getCrashReportingOptIn,
+  isCrashReportingAvailable,
+  setCrashReportingOptIn,
+} from '../services/SentryService';
 import packageJson from '../../package.json';
 import { Button, Card, Icon } from './ui';
 import { radius, spacing } from '../constants/designTokens';
@@ -44,6 +53,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ visible, onClose }
   const { alert } = useDialog();
   const { offset: gardenOffset, setOffset: setGardenOffset } = useGardenOffset();
   const { plants, replacePlants, appendPlants } = usePlants();
+  const crashReportingAvailable = isCrashReportingAvailable();
+  const [crashReporting, setCrashReporting] = useState(false);
+
+  useEffect(() => {
+    if (crashReportingAvailable) void getCrashReportingOptIn().then(setCrashReporting);
+  }, [crashReportingAvailable]);
+
+  const chooseCrashReporting = (enabled: boolean) => {
+    setCrashReporting(enabled);
+    void setCrashReportingOptIn(enabled);
+  };
 
   const handleExport = async () => {
     try {
@@ -241,7 +261,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ visible, onClose }
             <Text style={[styles.infoText, { color: theme.textSecondary }]}>
               {t('settings.gardenHint') as string}
             </Text>
+            <Text style={[styles.infoText, { color: theme.textSecondary }]}>
+              {t('settings.climateHint') as string}
+            </Text>
             <View style={styles.languageGrid}>
+              {CLIMATE_PRESETS.map(({ key, offset }) => (
+                <TouchableOpacity
+                  key={key}
+                  testID={`climate-preset-${key}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: gardenOffset === offset }}
+                  style={[
+                    styles.langButton,
+                    {
+                      backgroundColor: gardenOffset === offset ? theme.primary : theme.surface,
+                      borderColor: gardenOffset === offset ? theme.primary : theme.border,
+                    },
+                  ]}
+                  onPress={() => setGardenOffset(offset)}
+                >
+                  <Text
+                    style={[
+                      styles.themeButtonText,
+                      { color: gardenOffset === offset ? theme.onPrimary : theme.text },
+                    ]}
+                  >
+                    {t(`settings.climate.${key}`) as string}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <View style={[styles.languageGrid, { marginTop: spacing.sm }]}>
               {GARDEN_OFFSET_OPTIONS.map((value) => (
                 <TouchableOpacity
                   key={value}
@@ -269,6 +319,49 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ visible, onClose }
               ))}
             </View>
           </Card>
+
+          {/* Crash reporting opt-in (nur sichtbar, wenn der Build einen Sentry-DSN hat) */}
+          {crashReportingAvailable && (
+            <Card elevation={1} padding={spacing.lg} style={styles.card}>
+              <View style={styles.sectionTitleRow}>
+                <Icon name="share" size={16} color={theme.primary} />
+                <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+                  {t('settings.crashSection') as string}
+                </Text>
+              </View>
+              <Text style={[styles.infoText, { color: theme.textSecondary }]}>
+                {t('settings.crashHint') as string}
+              </Text>
+              <View style={styles.themeToggleContainer}>
+                {[true, false].map((value) => (
+                  <TouchableOpacity
+                    key={String(value)}
+                    testID={`crash-reporting-${value ? 'on' : 'off'}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: crashReporting === value }}
+                    style={[
+                      styles.themeButton,
+                      {
+                        backgroundColor: crashReporting === value ? theme.primary : theme.surface,
+                        borderColor: theme.border,
+                        flex: 1,
+                      },
+                    ]}
+                    onPress={() => chooseCrashReporting(value)}
+                  >
+                    <Text
+                      style={[
+                        styles.themeButtonText,
+                        { color: crashReporting === value ? theme.onPrimary : theme.text },
+                      ]}
+                    >
+                      {t(value ? 'settings.crashOn' : 'settings.crashOff') as string}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </Card>
+          )}
 
           {/* Export / Import Section */}
           <Card elevation={1} padding={spacing.lg} style={styles.card}>

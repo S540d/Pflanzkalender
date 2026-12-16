@@ -94,7 +94,7 @@ Activity {
 
 ### Routen und Tabs
 
-Startseite ist `app/index.tsx` → `NowScreen` („Jetzt im Garten", Tab „Jetzt"); der Jahreskalender liegt unter `app/calendar.tsx`. `agenda` (Mehrspalten-Agenda + Journal) und `settings` sind per `href: null` aus der Tab-Leiste ausgeblendet, aber als Routen erreichbar (`router.push('/agenda')`; Einstellungen über das ⋮ im `ScreenHeader`). Aufgabenkarte (`ActivityCard`), Aufgabenlogik (`utils/agendaActivities.ts`) und Abhak-/Editor-Hook (`useCompletionEditor`) teilen sich `NowScreen` und `AgendaScreen`.
+Startseite ist `app/index.tsx` → `NowScreen` („Jetzt im Garten", Tab „Jetzt"); der Jahreskalender liegt unter `app/calendar.tsx`. `agenda` (Mehrspalten-Agenda + Journal) und `settings` sind per `HIDDEN_TAB` (`tabBarItemStyle: { display: 'none' }`, `tabBarButton: () => null`) aus der Tab-Leiste ausgeblendet, aber als Routen erreichbar – **nicht `href: null`**: seit expo-router 58 macht das den Tab `hidden`, Navigation und Deep-Links landen dann auf der Startseite (#340) (`router.push('/agenda')`; Einstellungen über das ⋮ im `ScreenHeader`). Aufgabenkarte (`ActivityCard`), Aufgabenlogik (`utils/agendaActivities.ts`) und Abhak-/Editor-Hook (`useCompletionEditor`) teilen sich `NowScreen` und `AgendaScreen`.
 
 ### Designsprache (gemeinsam mit Safe my plants)
 
@@ -153,9 +153,9 @@ in Patch-Skripten (macOS-sed ersetzt sonst lautlos nichts). Vollständige
 Reihenfolge, Verifikationsbefehle und Standard-Runbook für einen reinen
 Play-Store-Build: [`docs/TWA-BUILD.md`](docs/TWA-BUILD.md).
 
-### Squash-Merge: Feature-Branches nach Merge löschen
+### Merge-Methode: Merge-Commit (kein Squash)
 
-Bleiben Feature-Branches nach einem Squash-Merge im Remote stehen, schlägt jeder spätere Merge oder Rebase mit ihnen mit add/add-Konflikten fehl – Git erkennt die Inhaltsgleichheit der squash-erzeugten Commits nicht. **Immer Branch nach Merge löschen.** Falls schon zu spät: Diff `branch..main` als Patch ausschneiden, auf einen frischen Branch von main anwenden, alten Branch wegwerfen. Dieselbe Falle betrifft auch Release-PRs `testing → main` – siehe [`docs/private/INCIDENTS.md`](docs/private/INCIDENTS.md) für zwei konkrete Fälle und die Standard-Lösung.
+Squash-Merges sind im Repository bewusst deaktiviert; PRs (Feature → `testing` und Release `testing → main`) werden per **Merge-Commit** gemergt. Hintergrund: Squash erzeugt neue Commits, die Git nicht als inhaltsgleich erkennt – stehengebliebene Branches und Release-PRs liefen dadurch in add/add-Konflikte (Fälle in [`docs/private/INCIDENTS.md`](docs/private/INCIDENTS.md)). Feature-Branches trotzdem nach dem Merge löschen.
 
 ---
 
@@ -171,7 +171,7 @@ main (production) ← testing ← feature/issue-XXX
 | `testing`           | Integration (kein eigenes Deployment)            |
 | `feature/issue-XXX` | Feature-Branches (kurzlebig, nach Merge löschen) |
 
-Workflow: `feature/issue-XXX` → PR auf `testing` → CI grün → Merge (squash + delete-branch) → PR `testing → main`.
+Workflow: `feature/issue-XXX` → PR auf `testing` → CI grün → Merge-Commit + Branch löschen → PR `testing → main`.
 
 **Deploy-Trigger:** `deploy-production.yml` bei Push auf `main` (+ `workflow_dispatch`). `scripts/add-service-worker.js` injiziert die SW-Registrierung im Production-Deploy – nicht deaktivieren, sonst sehen Nutzer mit altem SW immer die gecachte Version.
 
@@ -209,12 +209,15 @@ Keine aktuell offenen. Historische, bereits gelöste CI-Probleme (toter
 - **Vor jedem Push: lokale Tests ausführen** (`npm test` bzw. projektspezifischer Test-Befehl) – kein Push ohne grüne lokale Tests
 - **Kein Merge bei CI-Fail** – Branch Protection erzwingt das technisch; nie mit `--admin` umgehen außer auf explizite Bitte
 - **Zugehöriges Issue beim Merge schließen** (Issue #111): `Closes #X` im PR-Body greift nur beim Merge in den Default-Branch (`main`) — bei PRs nach `testing` also **nie**. Das Issue nach dem Merge manuell schließen (`gh issue close <N> -c "Umgesetzt in #<PR>, gemergt nach \`testing\`."`), sonst bleiben erledigte Issues offen liegen. Ausnahme: Sammel-/Meta-Issues, die ein Teil-PR nur anteilig abarbeitet — die bleiben offen. `Closes #X` trotzdem im PR-Body lassen: es erzeugt die sichtbare Verknüpfung.
+- **Vor dem Start an einem offenen Issue** (Issue #152): prüfen, ob ein Branch/PR `feature/issue-<N>-*` existiert und bereits in `testing` gemergt ist (`gh pr list --state all --search "issue-<N>"`). Offene Checkboxen ≠ offene Arbeit — sonst wird Erledigtes doppelt umgesetzt.
 
 ## [ANDROID BUILD – PFLICHTREGELN]
 
+- **Neue Node-Major-Version (#195):** Vor dem ersten Release-AAB auf einer neuen Node-Major-Version (z. B. Wechsel von `.nvmrc` 22 → 26) zuerst ein **Test-AAB** bauen – lokal, ohne Upload, auf dem Gerät installieren und durchklicken. Erst danach das reguläre Release-AAB.
 - **Git-Tag** nach jedem Play-Store-Upload setzen: `git tag vX.Y.Z && git push origin vX.Y.Z` – der Tag markiert den tatsächlich veröffentlichten Stand und dient als Changelog-Baseline für den nächsten Build
 - **EAS Local Build (DrawFromMemory):** Workingdir vor jedem Build leeren: `rm -rf ~/tmp/eas-build && mkdir -p ~/tmp/eas-build` – ein nicht-leeres Verzeichnis bricht den Build sofort ab
-- **Disk-Check vor EAS Build:** Skia-Libraries benötigen ~5–8 GB. Bei < 5 GB frei: `npm cache clean --force && rm -rf ~/.npm/_npx` (~13 GB, sicher löschbar)
+- **Disk-Check vor jedem Android-Build: mind. 20 GB frei**, sonst abbrechen. Der Gradle-Cache wird nach jedem Build geleert (siehe nächster Punkt), der Build lädt ~7 GB Abhängigkeiten neu und braucht zusätzlich Platz für native Builds (Skia/CMake, EAS-Arbeitskopie ~6 GB). 16 GB Start-Puffer reichten am 2026-12-15 nur knapp. Freigegeben ohne Rückfrage: `npm cache clean --force && rm -rf ~/.npm/_npx`; alles andere (Docker, `node_modules`, SDK-Teile) nur nach Rückfrage
+- **Build-Caches nach erfolgreichem Release-Build freigeben:** Releases kommen ca. 1×/Monat oder seltener – `~/.gradle/caches`, EAS-Arbeitskopie und generierte `android/`-/`build/`-Ordner nach Build + Archivierung löschen (`~/.gradle/wrapper`, Keystores, `aab-archive/` bleiben). Bei fehlgeschlagenem Build Caches behalten. Im Android-SDK nur die tatsächlich genutzte NDK-Version behalten (je ~2,4 GB). Ablauf: `build-android`-Skill, Schritt 11
 - **JAVA_HOME** für EAS/Expo-Builds explizit auf Android Studio JBR setzen: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`
 - **Gradle-Lock nach Absturz:** Bei "Cannot lock file hash cache"-Fehler Daemons stoppen: `pkill -f GradleDaemon`, dann Workingdir leeren und neu starten
 - **AAB-Archiv:** Gebaute Release-AABs in einem **gitignored** `aab-archive/`-Verzeichnis im Repo-Root ablegen (in `.gitignore` aufnehmen – AABs sind 3–110 MB und gehören nie in die Git-History). Benennung: `<Projekt>-vX.Y.Z-vc<versionCode>-YYYY-MM-DD.aab`. **Retention: max. 2 Dateien** (aktuelles Release + ein Vorgänger für schnelles Rollback); ältere AABs löschen. Der Git-Tag `vX.Y.Z` ist die eigentliche Release-Baseline – ältere AABs lassen sich daraus jederzeit neu bauen.
@@ -240,5 +243,11 @@ Keine aktuell offenen. Historische, bereits gelöste CI-Probleme (toter
 ## [CI – CACHE-CLEANUP]
 
 - **Cache-Cleanup-Workflow** (`.github/workflows/cache-cleanup.yml`) in jedem Repo mit GitHub-Actions-Caches: löscht wöchentlich (So 03:00 UTC) bzw. on-demand alle Action-Caches älter als der jeweils letzte Lauf. GitHub-Limit ist 10 GB pro Repo – ohne Cleanup laufen Build-Caches (node_modules, Gradle, Expo) voll und verdrängen frische Einträge. Vorlage: `cache-cleanup.yml` in project-templates.
+
+## [COMMUNITY-STANDARDS]
+
+- **Einheitliche Community-Dateien** (Issue #196): `CODE_OF_CONDUCT.md` und `CONTRIBUTING.md` liegen **zentral** in `S540d/.github` und gelten für alle Repos ohne eigene Datei — keine projekteigenen Kopien anlegen. `SECURITY.md` (Vorlage `automation-templates/SECURITY.md`) und `LICENSE` liegen je Repo. Lizenz-Standard ist **PolyForm Noncommercial 1.0.0** (`package.json`: `PolyForm-Noncommercial-1.0.0`); Drittinhalte mit eigener Lizenz separat ausweisen.
+- **Keine Issue-/PR-Templates** (`.github/ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE*`): werden nicht genutzt und nicht angelegt. Checklisten gehören nach `docs/`, nicht nach `.github/ISSUE_TEMPLATE/`.
+- **Repo-Description** (GitHub-Einstellung) ist gesetzt und enthält **nur funktionale Hinweise für Anwender** (eine Zeile, kein Tech-Stack, keine Setup-/Clone-Hinweise).
 
 <!-- GLOBAL POLICY:END -->

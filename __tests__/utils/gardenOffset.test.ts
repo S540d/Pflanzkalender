@@ -17,9 +17,9 @@ const activity = (startMonth: number, endMonth: number): Activity => ({
 });
 
 describe('clampGardenOffset', () => {
-  it('begrenzt auf −2…+2, rundet und fängt ungültige Werte ab', () => {
-    expect(clampGardenOffset(5)).toBe(2);
-    expect(clampGardenOffset(-9)).toBe(-2);
+  it('begrenzt auf −3…+3, rundet und fängt ungültige Werte ab', () => {
+    expect(clampGardenOffset(5)).toBe(3);
+    expect(clampGardenOffset(-9)).toBe(-3);
     expect(clampGardenOffset(1.4)).toBe(1);
     expect(clampGardenOffset(NaN)).toBe(0);
     expect(clampGardenOffset(Infinity)).toBe(0);
@@ -67,11 +67,13 @@ describe('shiftActivityByOffset / applyGardenOffset', () => {
 
 describe('gardenOffsetLabelKey', () => {
   it('bildet Offsets auf i18n-Schlüssel ab', () => {
+    expect(gardenOffsetLabelKey(-3)).toBe('settings.gardenOffset.m3');
     expect(gardenOffsetLabelKey(-2)).toBe('settings.gardenOffset.m2');
     expect(gardenOffsetLabelKey(-1)).toBe('settings.gardenOffset.m1');
     expect(gardenOffsetLabelKey(0)).toBe('settings.gardenOffset.0');
     expect(gardenOffsetLabelKey(1)).toBe('settings.gardenOffset.p1');
     expect(gardenOffsetLabelKey(2)).toBe('settings.gardenOffset.p2');
-    expect(gardenOffsetLabelKey(7)).toBe('settings.gardenOffset.p2');
+    expect(gardenOffsetLabelKey(3)).toBe('settings.gardenOffset.p3');
+    expect(gardenOffsetLabelKey(7)).toBe('settings.gardenOffset.p3');
   });
 });

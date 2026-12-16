@@ -77,6 +77,11 @@ const pl: Translations = {
   'settings.playStoreLink': 'Play Store',
   'settings.exportSuccess': 'Eksport zakończony sukcesem!',
   'settings.exportError': 'Eksport nie powiódł się. Spróbuj ponownie.',
+  'settings.crashSection': 'RAPORTY BŁĘDÓW',
+  'settings.crashHint':
+    'Przy awariach wysyła do Sentry anonimowe dane techniczne (komunikat błędu, wersja aplikacji, przeglądarka), aby szybciej naprawiać błędy. Bez danych o roślinach i ogrodzie, bez identyfikatora użytkownika. Dobrowolne, można wycofać w każdej chwili.',
+  'settings.crashOn': 'Wysyłaj',
+  'settings.crashOff': 'Nie wysyłaj',
   'settings.gardenSection': 'MÓJ OGRÓD',
   'settings.gardenHint':
     'Przesuwa wszystkie zadania w kalendarzu, agendzie i eksporcie (wcześniej: łagodny klimat, później: wysokość lub północ). Zapisane dane pozostają bez zmian.',
