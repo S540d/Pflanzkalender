@@ -4,6 +4,7 @@
   "name": "Pflanzkalender",
   "launcherName": "Pflanzkalender",
   "display": "standalone",
+  "minSdkVersion": 24,
   "orientation": "default",
   "themeColor": "#4CAF50",
   "navigationColor": "#1a7a4a",

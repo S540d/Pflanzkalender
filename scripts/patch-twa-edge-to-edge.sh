@@ -62,18 +62,19 @@ else
   echo "WARN: weder jcenter() noch mavenCentral() in build.gradle – Repos prüfen." >&2
 fi
 
-# 3) minSdkVersion auf 23 anheben. androidbrowserhelper 2.7.x setzt minSdk 23
+# 3) minSdkVersion auf 24 anheben. androidbrowserhelper 2.7.x setzt minSdk 23
 #    voraus (Bubblewrap/twa-manifest defaulten auf 21) – ohne Anhebung schlägt
-#    der Manifest-Merge fehl. API 23 (Android 6.0, 2015) deckt praktisch alle
-#    aktiven Geräte ab.
+#    der Manifest-Merge fehl. Der automatische Schutz von Google Play verlangt
+#    mindestens API 24 (Android 7.0, 2016) – Upload 1.7.0/vc20 mit minSdk 23
+#    wurde am 2026-12-16 von der Play Console abgelehnt.
 # Hinweis: KEIN \b in der sed-Regex verwenden – BSD-sed (macOS) kennt die
 # Wortgrenze nicht und ersetzt dann lautlos nichts, während grep -E sie kennt.
 # Das Skript meldete dadurch fälschlich Erfolg (erlebt beim vc16-Build).
-if grep -qE "minSdkVersion 2[0-2]([^0-9]|$)" "$APP_GRADLE"; then
-  sed -i '' -E "s/minSdkVersion 2[0-2]([^0-9]|$)/minSdkVersion 23\1/" "$APP_GRADLE"
-  echo "minSdkVersion → 23 angehoben (app/build.gradle)."
+if grep -qE "minSdkVersion (1[0-9]|2[0-3])([^0-9]|$)" "$APP_GRADLE"; then
+  sed -i '' -E "s/minSdkVersion (1[0-9]|2[0-3])([^0-9]|$)/minSdkVersion 24\2/" "$APP_GRADLE"
+  echo "minSdkVersion → 24 angehoben (app/build.gradle)."
 else
-  echo "minSdkVersion bereits ≥ 23."
+  echo "minSdkVersion bereits ≥ 24."
 fi
 
 echo "Fertig. Edge-to-Edge-Patch (Issue #206) angewendet."
