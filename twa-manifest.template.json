@@ -4,6 +4,7 @@
   "name": "Pflanzkalender",
   "launcherName": "Pflanzkalender",
   "display": "standalone",
+  "minSdkVersion": 24,
   "orientation": "default",
   "themeColor": "#4CAF50",
   "navigationColor": "#1a7a4a",
@@ -21,7 +22,7 @@
     "path": "./android.keystore",
     "alias": "android"
   },
-  "appVersionCode": 19,
+  "appVersionCode": 20,
   "appVersionName": "1.7.0",
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
