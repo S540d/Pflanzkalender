@@ -196,6 +196,23 @@ Keine aktuell offenen. Historische, bereits gelöste CI-Probleme (toter
 
 <!-- GLOBAL POLICY:START -->
 
+## Backup-Modell (Testphase seit 2026-12-17) – hier später weitermachen
+
+Synology Drive soll den Projektordner (inkl. `node_modules`) künftig **nicht** mehr
+synchronisieren. Gesichert wird nur noch, was nicht in Git liegt (Keystore, credentials,
+`aab-archive/`, `docs/private/`, Store-Assets): unter `private/` – ein gitignorter Symlink auf
+`~/Documents/Programmierung/_private/<Repo>/`, den Drive sichert.
+
+- **Stand:** Pilot nur in EnergyPriceGermany (PR #584). Dieses Repo ist **noch nicht** umgestellt.
+  Signing-Keystores liegen bereits zentral in `_private/Keystore/`; `Projects/Keystore` ist ein
+  Symlink darauf, bestehende Pfade funktionieren weiter.
+- **Weiter erst nach** dem nächsten erfolgreichen Android-Build über die neuen Pfade. Dann:
+  Regel in project-templates, Skript `link-private.sh`, dieses Repo umstellen (Pfade in
+  CLAUDE.md/Skripten/Skills auf `private/…`), zuletzt `/Programmierung/Projects` in Drive abwählen.
+- **Fallstrick:** Einen von Drive synchronisierten Ordner nie in einem Schritt durch einen
+  gleichnamigen Symlink ersetzen – Drive legt dann eine `…_Conflict`-Kopie an und holt den leeren
+  Ordner zurück. Erst verschieben, Drive-Sync abwarten, dann Symlink setzen.
+
 ## [GLOBAL POLICY]
 
 > Automatisch synchronisiert aus project-templates (Issue #7). Nicht manuell editieren –
