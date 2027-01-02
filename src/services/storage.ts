@@ -5,6 +5,7 @@ import { withStorageError, withStorageErrorFallback } from '../utils/storageErro
 
 const STORAGE_KEYS = {
   PLANTS: '@Pflanzkalender:plants',
+  PLANTS_BACKUP: '@Pflanzkalender:plants:backup',
   IS_GUEST: '@Pflanzkalender:isGuest',
 };
 
@@ -19,37 +20,48 @@ export const storageService = {
     }
   },
 
-  // Pflanzen laden
+  // Pflanzen laden. `[]` heißt ausschließlich „nichts gespeichert": Lesefehler und
+  // beschädigte Daten werden geworfen, damit niemand sie mit Defaults überschreibt (#388).
   async loadPlants(): Promise<Plant[]> {
+    let data: string | null;
     try {
-      const data = await AsyncStorage.getItem(STORAGE_KEYS.PLANTS);
-      if (!data) return [];
-      const parsed = JSON.parse(data);
-      if (!Array.isArray(parsed)) return [];
-      const valid: Plant[] = [];
-      for (const item of parsed) {
-        const result = PlantSchema.safeParse(item);
-        if (result.success) {
-          valid.push(result.data);
-        } else {
-          console.error(
-            'Skipping corrupt plant entry:',
-            result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ')
-          );
-        }
-      }
-      if (valid.length === 0 && parsed.length > 0) {
-        // All entries failed validation – signal corruption so callers don't silently overwrite with defaults
-        throw new Error('STORAGE_CORRUPTED');
-      }
-      return valid;
+      data = await AsyncStorage.getItem(STORAGE_KEYS.PLANTS);
     } catch (error) {
-      if (error instanceof Error && error.message === 'STORAGE_CORRUPTED') {
-        throw error;
-      }
       console.error('Error loading plants:', error);
-      return [];
+      throw new Error('STORAGE_READ_FAILED', { cause: error });
     }
+    if (!data) return [];
+
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(data);
+    } catch (error) {
+      console.error('Error parsing plants:', error);
+    }
+    const items: unknown[] | null = Array.isArray(parsed) ? parsed : null;
+    const valid: Plant[] = [];
+    for (const item of items ?? []) {
+      const result = PlantSchema.safeParse(item);
+      if (result.success) {
+        valid.push(result.data);
+      } else {
+        console.error(
+          'Skipping corrupt plant entry:',
+          result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ')
+        );
+      }
+    }
+
+    if (!items || valid.length < items.length) {
+      // Rohdaten sichern, bevor das nächste Speichern die verworfenen Einträge überschreibt.
+      await withStorageError('Error backing up corrupt plants:', () =>
+        AsyncStorage.setItem(STORAGE_KEYS.PLANTS_BACKUP, data)
+      );
+    }
+    if (!items || (valid.length === 0 && items.length > 0)) {
+      throw new Error('STORAGE_CORRUPTED');
+    }
+    return valid;
   },
 
   // Guest-Status speichern
@@ -76,6 +88,7 @@ export const storageService = {
     return withStorageError('Error clearing storage:', async () => {
       await Promise.all([
         AsyncStorage.removeItem(STORAGE_KEYS.PLANTS),
+        AsyncStorage.removeItem(STORAGE_KEYS.PLANTS_BACKUP),
         AsyncStorage.removeItem(STORAGE_KEYS.IS_GUEST),
       ]);
     });

@@ -1,12 +1,25 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  ReactNode,
+} from 'react';
 import { Plant, Activity, ActivityCompletion } from '../types';
 import { storageService } from '../services/storage';
 import { DEFAULT_PLANTS } from '../constants/defaultPlants';
 import { withStorageError } from '../utils/storageError';
 
+/** `read`: Speicher nicht lesbar (evtl. vorübergehend), `corrupted`: Inhalt unbrauchbar. */
+export type PlantLoadError = 'read' | 'corrupted';
+
 interface PlantContextType {
   plants: Plant[];
   loading: boolean;
+  loadError: PlantLoadError | null;
+  reload: () => void;
   addPlant: (plant: Omit<Plant, 'id' | 'createdAt' | 'updatedAt'>) => void;
   appendPlants: (newPlants: Omit<Plant, 'id' | 'createdAt' | 'updatedAt'>[]) => void;
   updatePlant: (id: string, updates: Partial<Plant>) => void;
@@ -23,6 +36,18 @@ interface PlantContextType {
   resetToDefaults: () => void;
   replacePlants: (plants: Plant[]) => void;
 }
+
+// Zähler, damit zwei Einträge in derselben Millisekunde nicht dieselbe ID bekommen
+let idCounter = 0;
+const uniqueId = (prefix: string) => `${prefix}-${Date.now()}-${idCounter++}`;
+
+const createDefaultPlants = (): Plant[] =>
+  DEFAULT_PLANTS.map((p, index) => ({
+    ...p,
+    id: `default-${index}`,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  }));
 
 const PlantContext = createContext<PlantContextType | undefined>(undefined);
 
@@ -41,26 +66,39 @@ interface PlantProviderProps {
 export const PlantProvider: React.FC<PlantProviderProps> = ({ children }) => {
   const [plants, setPlants] = useState<Plant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<PlantLoadError | null>(null);
+
+  // Laden und Speichern laufen strikt nacheinander, jede Änderung setzt auf dem zuletzt
+  // gespeicherten Stand auf. `null` = (noch) nicht geladen: dann wird nichts geschrieben,
+  // sonst würde ein unbekannter Bestand überschrieben (#388).
+  const storedPlants = useRef<Plant[] | null>(null);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+
+  const enqueue = useCallback((op: () => Promise<void>): Promise<void> => {
+    queue.current = queue.current.then(op);
+    return queue.current;
+  }, []);
+
+  const store = useCallback(async (newPlants: Plant[]) => {
+    await storageService.savePlants(newPlants);
+    storedPlants.current = newPlants;
+    setPlants(newPlants);
+  }, []);
 
   // Initialisierung: Lade Pflanzen oder setze Standardpflanzen
-  useEffect(() => {
-    const initializePlants = async () => {
+  const reload = useCallback(() => {
+    void enqueue(async () => {
+      setLoading(true);
       try {
         const savedPlants = await storageService.loadPlants();
+        let loaded: Plant[];
 
         if (savedPlants.length === 0) {
           // Erste Nutzung: Standardpflanzen laden
-          const defaultPlants: Plant[] = DEFAULT_PLANTS.map((p, index) => ({
-            ...p,
-            id: `default-${index}`,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          }));
-          setPlants(defaultPlants);
-          await storageService.savePlants(defaultPlants);
+          loaded = createDefaultPlants();
         } else {
           // Migration: Default-Pflanzen ohne category/location mit aktuellen Metadaten anreichern
-          const migrated = savedPlants.map((plant) => {
+          loaded = savedPlants.map((plant) => {
             if (!plant.isDefault) return plant;
             const match = /^default-(\d+)$/.exec(plant.id);
             if (!match) return plant;
@@ -78,114 +116,128 @@ export const PlantProvider: React.FC<PlantProviderProps> = ({ children }) => {
             }
             return changed ? { ...plant, ...updates } : plant;
           });
-          const needsSave = migrated.some((p, i) => p !== savedPlants[i]);
-          setPlants(migrated);
-          if (needsSave) await storageService.savePlants(migrated);
+        }
+        storedPlants.current = loaded;
+        setPlants(loaded);
+        setLoadError(null);
+        if (loaded.some((p, i) => p !== savedPlants[i])) {
+          await withStorageError('Error saving plants:', () => store(loaded));
         }
       } catch (error) {
-        if (error instanceof Error && error.message === 'STORAGE_CORRUPTED') {
-          // Daten vorhanden aber alle ungültig – nicht mit Defaults überschreiben,
-          // damit der Nutzer die Chance zur Re-Import behält.
-          console.error(
-            'Storage corrupted: all plant entries failed validation. Showing empty state without overwriting storage.'
-          );
-          setPlants([]);
-        } else {
-          console.error('Error initializing plants:', error);
-        }
+        const corrupted = error instanceof Error && error.message === 'STORAGE_CORRUPTED';
+        console.error('Error initializing plants:', error);
+        storedPlants.current = null;
+        setPlants([]);
+        setLoadError(corrupted ? 'corrupted' : 'read');
       } finally {
         setLoading(false);
       }
-    };
-
-    initializePlants();
-  }, []);
-
-  // Speichere Pflanzen bei jeder Änderung
-  const savePlants = (newPlants: Plant[]) =>
-    withStorageError('Error saving plants:', async () => {
-      await storageService.savePlants(newPlants);
-      setPlants(newPlants);
     });
+  }, [enqueue, store]);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  // Bestand ausgehend vom aktuellen Stand ändern und speichern
+  const changePlants = (change: (current: Plant[]) => Plant[]) =>
+    enqueue(() =>
+      withStorageError('Error saving plants:', async () => {
+        if (!storedPlants.current) throw new Error('Plants not loaded, change discarded');
+        await store(change(storedPlants.current));
+      })
+    );
+
+  // Bestand bewusst komplett ersetzen – auch nach einem Ladefehler erlaubt
+  const overwritePlants = (newPlants: Plant[]) =>
+    enqueue(() =>
+      withStorageError('Error saving plants:', async () => {
+        await store(newPlants);
+        setLoadError(null);
+      })
+    );
 
   const addPlant = (plant: Omit<Plant, 'id' | 'createdAt' | 'updatedAt'>) => {
     const newPlant: Plant = {
       ...plant,
-      id: `plant-${Date.now()}`,
+      id: uniqueId('plant'),
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
-    savePlants([...plants, newPlant]);
+    changePlants((current) => [...current, newPlant]);
   };
 
   const appendPlants = (newPlants: Omit<Plant, 'id' | 'createdAt' | 'updatedAt'>[]) => {
     const now = Date.now();
-    const plantsToAdd: Plant[] = newPlants.map((plant, i) => ({
+    const plantsToAdd: Plant[] = newPlants.map((plant) => ({
       ...plant,
-      id: `plant-${now}-${i}`,
+      id: uniqueId('plant'),
       createdAt: now,
       updatedAt: now,
     }));
-    savePlants([...plants, ...plantsToAdd]);
+    changePlants((current) => [...current, ...plantsToAdd]);
   };
 
   const updatePlant = (id: string, updates: Partial<Plant>) => {
-    const updatedPlants = plants.map((plant) =>
-      plant.id === id ? { ...plant, ...updates, updatedAt: Date.now() } : plant
+    changePlants((current) =>
+      current.map((plant) =>
+        plant.id === id ? { ...plant, ...updates, updatedAt: Date.now() } : plant
+      )
     );
-    savePlants(updatedPlants);
   };
 
   const deletePlant = (id: string) => {
-    const filteredPlants = plants.filter((plant) => plant.id !== id);
-    savePlants(filteredPlants);
+    changePlants((current) => current.filter((plant) => plant.id !== id));
   };
 
   const addActivity = (plantId: string, activity: Omit<Activity, 'id' | 'isCustomized'>) => {
     const newActivity: Activity = {
       ...activity,
-      id: `activity-${Date.now()}`,
+      id: uniqueId('activity'),
       isCustomized: true,
     };
 
-    const updatedPlants = plants.map((plant) =>
-      plant.id === plantId
-        ? {
-            ...plant,
-            activities: [...plant.activities, newActivity],
-            updatedAt: Date.now(),
-          }
-        : plant
+    changePlants((current) =>
+      current.map((plant) =>
+        plant.id === plantId
+          ? {
+              ...plant,
+              activities: [...plant.activities, newActivity],
+              updatedAt: Date.now(),
+            }
+          : plant
+      )
     );
-    savePlants(updatedPlants);
   };
 
   const updateActivity = (plantId: string, activityId: string, updates: Partial<Activity>) => {
-    const updatedPlants = plants.map((plant) =>
-      plant.id === plantId
-        ? {
-            ...plant,
-            activities: plant.activities.map((act) =>
-              act.id === activityId ? { ...act, ...updates, isCustomized: true } : act
-            ),
-            updatedAt: Date.now(),
-          }
-        : plant
+    changePlants((current) =>
+      current.map((plant) =>
+        plant.id === plantId
+          ? {
+              ...plant,
+              activities: plant.activities.map((act) =>
+                act.id === activityId ? { ...act, ...updates, isCustomized: true } : act
+              ),
+              updatedAt: Date.now(),
+            }
+          : plant
+      )
     );
-    savePlants(updatedPlants);
   };
 
   const deleteActivity = (plantId: string, activityId: string) => {
-    const updatedPlants = plants.map((plant) =>
-      plant.id === plantId
-        ? {
-            ...plant,
-            activities: plant.activities.filter((act) => act.id !== activityId),
-            updatedAt: Date.now(),
-          }
-        : plant
+    changePlants((current) =>
+      current.map((plant) =>
+        plant.id === plantId
+          ? {
+              ...plant,
+              activities: plant.activities.filter((act) => act.id !== activityId),
+              updatedAt: Date.now(),
+            }
+          : plant
+      )
     );
-    savePlants(updatedPlants);
   };
 
   // Journal-Eintrag setzen/entfernen. Bewusst OHNE isCustomized-Flag: Abhaken
@@ -197,36 +249,31 @@ export const PlantProvider: React.FC<PlantProviderProps> = ({ children }) => {
     completion: ActivityCompletion | null
   ) => {
     const key = String(year);
-    const updatedPlants = plants.map((plant) =>
-      plant.id === plantId
-        ? {
-            ...plant,
-            activities: plant.activities.map((act) => {
-              if (act.id !== activityId) return act;
-              const { [key]: _removed, ...rest } = act.completions ?? {};
-              const completions = completion ? { ...rest, [key]: completion } : rest;
-              const { completions: _old, ...base } = act;
-              return Object.keys(completions).length > 0 ? { ...base, completions } : base;
-            }),
-            updatedAt: Date.now(),
-          }
-        : plant
+    changePlants((current) =>
+      current.map((plant) =>
+        plant.id === plantId
+          ? {
+              ...plant,
+              activities: plant.activities.map((act) => {
+                if (act.id !== activityId) return act;
+                const { [key]: _removed, ...rest } = act.completions ?? {};
+                const completions = completion ? { ...rest, [key]: completion } : rest;
+                const { completions: _old, ...base } = act;
+                return Object.keys(completions).length > 0 ? { ...base, completions } : base;
+              }),
+              updatedAt: Date.now(),
+            }
+          : plant
+      )
     );
-    savePlants(updatedPlants);
   };
 
   const resetToDefaults = async () => {
-    const defaultPlants: Plant[] = DEFAULT_PLANTS.map((p, index) => ({
-      ...p,
-      id: `default-${index}`,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    }));
-    await savePlants(defaultPlants);
+    await overwritePlants(createDefaultPlants());
   };
 
   const replacePlants = (newPlants: Plant[]) => {
-    void savePlants(newPlants);
+    void overwritePlants(newPlants);
   };
 
   return (
@@ -234,6 +281,8 @@ export const PlantProvider: React.FC<PlantProviderProps> = ({ children }) => {
       value={{
         plants,
         loading,
+        loadError,
+        reload,
         addPlant,
         appendPlants,
         updatePlant,

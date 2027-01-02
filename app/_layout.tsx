@@ -9,6 +9,7 @@ import { Tabs } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
+import { PlantLoadErrorGate } from '../src/components/PlantLoadErrorGate';
 import { LanguageProvider, useLanguage } from '../src/contexts/LanguageContext';
 import { PlantProvider } from '../src/contexts/PlantContext';
 import { GardenOffsetProvider } from '../src/contexts/GardenOffsetContext';
@@ -161,7 +162,9 @@ export default function RootLayout() {
           <PlantProvider>
             <GardenOffsetProvider>
               <DialogProvider>
-                <TabsNavigator />
+                <PlantLoadErrorGate>
+                  <TabsNavigator />
+                </PlantLoadErrorGate>
               </DialogProvider>
             </GardenOffsetProvider>
           </PlantProvider>
