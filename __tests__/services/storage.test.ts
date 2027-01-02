@@ -46,10 +46,27 @@ describe('storageService.savePlants / loadPlants', () => {
     await expect(storageService.savePlants([makePlant('x')])).rejects.toThrow('disk full');
   });
 
-  it('loadPlants returns empty array when AsyncStorage.getItem fails', async () => {
+  // #388: Ein Lesefehler ist nicht dasselbe wie „leer" – sonst überschreibt der
+  // PlantContext den Bestand mit den Standardpflanzen.
+  it('loadPlants meldet einen Lesefehler statt einer leeren Liste', async () => {
     jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('read error'));
-    const result = await storageService.loadPlants();
-    expect(result).toEqual([]);
+    await expect(storageService.loadPlants()).rejects.toThrow('STORAGE_READ_FAILED');
+  });
+
+  it.each([
+    ['abgeschnittenes JSON', '[{"id":"1","name":"To'],
+    ['kein Array', '{"id":"1"}'],
+  ])('loadPlants meldet %s als beschädigt und sichert die Rohdaten', async (_label, raw) => {
+    await AsyncStorage.setItem('@Pflanzkalender:plants', raw);
+    await expect(storageService.loadPlants()).rejects.toThrow('STORAGE_CORRUPTED');
+    expect(await AsyncStorage.getItem('@Pflanzkalender:plants:backup')).toBe(raw);
+  });
+
+  it('loadPlants sichert die Rohdaten, wenn einzelne Einträge verworfen werden', async () => {
+    const raw = JSON.stringify([makePlant('good'), { id: 'bad', name: '' }]);
+    await AsyncStorage.setItem('@Pflanzkalender:plants', raw);
+    expect(await storageService.loadPlants()).toHaveLength(1);
+    expect(await AsyncStorage.getItem('@Pflanzkalender:plants:backup')).toBe(raw);
   });
 });
 
