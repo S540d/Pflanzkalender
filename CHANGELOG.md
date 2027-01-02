@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.7.1] - 2027-01-02
+
+Reines Web-Release. Die Android-App lädt die Web-App und zeigt die Änderungen ohne neues AAB (weiterhin 1.7.0 / vc20).
+
 ### Behoben
 
 - Datenverlust (#388): Ist der Gerätespeicher beim Start nicht lesbar oder beschädigt, ersetzt die App deinen Pflanzenbestand nicht mehr durch die Standardpflanzen. Stattdessen erscheint eine Fehlerseite mit „Erneut versuchen"; beschädigte Daten werden vorher gesichert. Zwei schnell aufeinanderfolgende Änderungen überschreiben sich nicht mehr gegenseitig.
