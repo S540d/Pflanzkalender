@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Behoben
+
+- Datenverlust (#388): Ist der Gerätespeicher beim Start nicht lesbar oder beschädigt, ersetzt die App deinen Pflanzenbestand nicht mehr durch die Standardpflanzen. Stattdessen erscheint eine Fehlerseite mit „Erneut versuchen"; beschädigte Daten werden vorher gesichert. Zwei schnell aufeinanderfolgende Änderungen überschreiben sich nicht mehr gegenseitig.
+- Sicherheit: Abhängigkeiten mit bekannten Schwachstellen aktualisiert.
+
 ## [1.7.0] - 2026-12-16
 
 ### Hinzugefügt

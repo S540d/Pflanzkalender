@@ -108,6 +108,8 @@ Farben nur über `useTheme()`; Werte kommen aus `src/constants/brandPalette.ts` 
 
 Alle AsyncStorage-Operationen in `useTheme`, `LanguageContext` und `PlantContext` laufen über `withStorageError(label, op)` aus `src/utils/storageError.ts`. Neue Storage-Operationen ebenfalls damit wrappen, statt try-catch zu duplizieren.
 
+**Ausnahme Pflanzenbestand (#388):** `storageService.loadPlants()` wirft bei Lesefehlern und beschädigten Daten (Rohdaten landen in `@Pflanzkalender:plants:backup`), `[]` heißt nur „nichts gespeichert". Nie mit Fallback `[]` abfangen, sonst überschreiben die Standardpflanzen den Bestand. Änderungen im `PlantContext` immer über `changePlants((current) => …)`, nicht über den `plants`-State. Bei `loadError` ersetzt `PlantLoadErrorGate` die App.
+
 `PlantContext.replacePlants(plants)` ersetzt den gesamten Pflanzenbestand. Im Storage-Mock für Tests immer `savePlants: jest.fn().mockResolvedValue(undefined)` mit angeben.
 
 ### Tests – AsyncStorage-Mocking
